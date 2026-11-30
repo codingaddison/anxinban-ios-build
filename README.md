@@ -1,15 +1,18 @@
 # anxinban-ios-build
 
 Builds the iPhone install file (`.ipa`) of 安心BAN from
-[zeroleafx/AnXinBan-Taiwanese-Assitant](https://github.com/zeroleafx/AnXinBan-Taiwanese-Assitant)
+[zeroleafx/AnXinBan-Taigi-Voice-Assistant](https://github.com/zeroleafx/AnXinBan-Taigi-Voice-Assistant)
 on GitHub's macOS machines, so it can be installed from Windows.
 This repository holds only the build setup, no app code.
 
 ## 做一個新的安裝檔
 
-Actions → **Build iPhone install file** → **Run workflow**，填要編的分支
-（預設 `main`）。大約 15 到 30 分鐘，做好後在那一次執行的頁面下方
-Artifacts 下載 `AnXinBan-xxxxxxx`（下載下來是 zip，解開就是 `.ipa`）。
+要編哪個分支寫在 `BUILD_REF` 這個檔案裡（一行，例如 `main` 或
+`feat/fuzzy-match`）。改這個檔案並推上來，就會自動開始編。也可以到
+Actions → **Build iPhone install file** → **Run workflow** 手動執行，分支欄
+留空就是編 `BUILD_REF` 寫的那個。大約 5 到 15 分鐘，做好後在那一次執行的
+頁面下方 Artifacts 下載 `AnXinBan-xxxxxxx`（下載下來是 zip，解開就是
+`.ipa`，保留 14 天）。
 
 ## 裝到 iPhone（Windows）
 

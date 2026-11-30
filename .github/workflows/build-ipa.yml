@@ -2,42 +2,59 @@ name: Build iPhone install file
 
 # Builds an unsigned .ipa of 安心BAN from the team repository, to install with
 # Sideloadly (which signs it with your own Apple ID).
+#
+# A push to this repository builds the branch named in BUILD_REF. A manual run
+# builds that branch too, unless another one is typed in.
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit of zeroleafx/AnXinBan-Taiwanese-Assitant
-        required: true
-        default: main
+        description: Branch, tag or commit of the app. Leave empty for the one in BUILD_REF.
+        required: false
 
 concurrency:
-  group: build-ipa-${{ inputs.ref || 'main' }}
+  group: build-ipa-${{ inputs.ref || 'BUILD_REF' }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
+env:
+  SOURCE_REPOSITORY: zeroleafx/AnXinBan-Taigi-Voice-Assistant
+
 jobs:
   ipa:
     runs-on: macos-latest
     timeout-minutes: 60
-    env:
-      SOURCE_REF: ${{ inputs.ref || 'main' }}
     steps:
+      - name: See which branch to build
+        env:
+          ASKED: ${{ inputs.ref }}
+        run: |
+          ref="$ASKED"
+          if [ -z "$ref" ]; then
+            ref=$(curl --fail --silent --show-error --location --retry 3 \
+              "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_SHA}/BUILD_REF" \
+              | tr -d '[:space:]')
+          fi
+          test -n "$ref"
+          echo "SOURCE_REF=${ref}" >> "$GITHUB_ENV"
+
       - name: Get the app's code
         uses: actions/checkout@v4
         with:
-          repository: zeroleafx/AnXinBan-Taiwanese-Assitant
+          repository: ${{ env.SOURCE_REPOSITORY }}
           ref: ${{ env.SOURCE_REF }}
+          persist-credentials: false
 
       - name: Use the newest Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      # The same Flutter as the team (see .metadata in the app repository).
+      # The same Flutter as the team (see .github/workflows/ci.yml there).
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -69,7 +86,7 @@ jobs:
           {
             echo "### ${name}.ipa"
             echo
-            echo "- From: zeroleafx/AnXinBan-Taiwanese-Assitant, ${SOURCE_REF} at $(git rev-parse HEAD)"
+            echo "- From: ${SOURCE_REPOSITORY}, ${SOURCE_REF} at $(git rev-parse HEAD)"
             echo "- Last change: $(git log -1 --format='%s (%an, %ad)' --date=format:'%Y-%m-%d %H:%M')"
             echo "- Size: $(du -h "out/${name}.ipa" | cut -f1)"
             echo
